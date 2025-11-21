@@ -143,17 +143,18 @@ import kotlin.coroutines.EmptyCoroutineContext
 //            supervisorScope {
 //                launch {
 //                    delay(500)
-//                    throw Exception("something bad happened") // <-- Отработает. Поскольку используется
-//                    // supervisorScope, первая корутина продолжит свою работу даже несмотря на сбой второй
-//                    // корутины. Она дождётся окончания задержки и также выдаст своё собственное исключение.
-//                    // Таким образом, оба исключения будут выброшены.
+//                    throw Exception("something bad happened1") // <-- Эта строка отработает,
+//                    // поскольку обе корутины завершаются независимо друг от друга даже несмотря
+//                    // на обработку первого исключения.
 //                }
 //                launch {
-//                    throw Exception("something bad happened")
+//                    throw Exception("something bad happened2")
 //                }
 //            }
 //        } catch (e: Exception) {
-//            e.printStackTrace() // <--
+//            e.printStackTrace() // <--Строка отработает. Когда первая корутина заканчивает ожидание
+//            // и пытается бросить своё исключение, оно обрабатывается отдельно от второго
+//            // исключения. Поэтому мы видим два отдельных трассировки стека в выводе ошибок.
 //        }
 //    }
 //    Thread.sleep(1000)
@@ -184,25 +185,26 @@ import kotlin.coroutines.EmptyCoroutineContext
 //    Thread.sleep(1000)
 //}
 
-///*
-//Вопросы: Exception Handling
-//Вопрос №7
-//Отработает ли в этом коде строка <--. Поясните, почему да или нет.
-// */
-//fun main() {
-//    CoroutineScope(EmptyCoroutineContext).launch {
-//        CoroutineScope(EmptyCoroutineContext + SupervisorJob()).launch {
-//            launch {
-//                delay(1000)
-//                println("ok") // <--Строка отработает, потому что исключение в родительской корутине
-//                // не останавливает работу остальных корутин, запущенных с помощью SupervisorJob.
-//            }
-//            launch {
-//                delay(500)
-//                println("ok")
-//            }
-//            throw Exception("something bad happened")
-//        }
-//    }
-//    Thread.sleep(1000)
-//}
+/*
+Вопросы: Exception Handling
+Вопрос №7
+Отработает ли в этом коде строка <--. Поясните, почему да или нет.
+ */
+fun main() {
+    CoroutineScope(EmptyCoroutineContext).launch {
+        CoroutineScope(EmptyCoroutineContext + SupervisorJob()).launch {
+            launch {
+                delay(1000)
+                println("ok") // <--Строка не отработает и будет выброшено исключение "something bad happened".
+                // Поскольку обработка исключений отсутствует, исключение выходит наружу и прерывает выполнение
+                // корутины, вызывая ошибку.
+            }
+            launch {
+                delay(500)
+                println("ok")
+            }
+            throw Exception("something bad happened")
+        }
+    }
+    Thread.sleep(1000)
+}
