@@ -1,7 +1,6 @@
 import kotlinx.coroutines.*
 import kotlin.coroutines.EmptyCoroutineContext
 
-
 ///*
 //Вопросы: Cancellation
 //Вопрос №1
@@ -132,33 +131,35 @@ import kotlin.coroutines.EmptyCoroutineContext
 //    Thread.sleep(1000)
 //}
 
-///*
-//Вопросы: Exception Handling
-//Вопрос №5
-//Отработает ли в этом коде строка <--. Поясните, почему да или нет.
-// */
-//fun main() {
-//    CoroutineScope(EmptyCoroutineContext).launch {
-//        try {
-//            supervisorScope {
-//                launch {
-//                    delay(500)
-//                    throw Exception("something bad happened1") // <-- Эта строка отработает,
-//                    // поскольку обе корутины завершаются независимо друг от друга даже несмотря
-//                    // на обработку первого исключения.
-//                }
-//                launch {
-//                    throw Exception("something bad happened2")
-//                }
-//            }
-//        } catch (e: Exception) {
-//            e.printStackTrace() // <--Строка отработает. Когда первая корутина заканчивает ожидание
-//            // и пытается бросить своё исключение, оно обрабатывается отдельно от второго
-//            // исключения. Поэтому мы видим два отдельных трассировки стека в выводе ошибок.
-//        }
-//    }
-//    Thread.sleep(1000)
-//}
+/*
+Вопросы: Exception Handling
+Вопрос №5
+Отработает ли в этом коде строка <--. Поясните, почему да или нет.
+ */
+fun main() {
+
+    CoroutineScope(EmptyCoroutineContext).launch {  //родительская корутина
+        try {
+            supervisorScope {
+                launch {                            //дочерняя корутина 1
+                    delay(500)
+                    throw Exception("something bad happened1") // <-- Эта строка отработает,
+                    // поскольку обе корутины завершаются независимо друг от друга даже несмотря
+                    // на обработку первого исключения.
+                }
+                launch {                            //дочерняя корутина 2
+                    throw Exception("something bad happened2")
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace() // <--Строка не отработает. Когда первая и вторая корутина
+            // заканчивают свою работу, то возникают исключения, которые в свою очередь приводят
+            // к завершению работы родительской корутины, таким образом данная строка
+            // не будет отрабатываться
+        }
+    }
+    Thread.sleep(1000)
+}
 
 ///*
 //Вопросы: Exception Handling
@@ -185,26 +186,26 @@ import kotlin.coroutines.EmptyCoroutineContext
 //    Thread.sleep(1000)
 //}
 
-/*
-Вопросы: Exception Handling
-Вопрос №7
-Отработает ли в этом коде строка <--. Поясните, почему да или нет.
- */
-fun main() {
-    CoroutineScope(EmptyCoroutineContext).launch {
-        CoroutineScope(EmptyCoroutineContext + SupervisorJob()).launch {
-            launch {
-                delay(1000)
-                println("ok") // <--Строка не отработает и будет выброшено исключение "something bad happened".
-                // Поскольку обработка исключений отсутствует, исключение выходит наружу и прерывает выполнение
-                // корутины, вызывая ошибку.
-            }
-            launch {
-                delay(500)
-                println("ok")
-            }
-            throw Exception("something bad happened")
-        }
-    }
-    Thread.sleep(1000)
-}
+///*
+//Вопросы: Exception Handling
+//Вопрос №7
+//Отработает ли в этом коде строка <--. Поясните, почему да или нет.
+// */
+//fun main() {
+//    CoroutineScope(EmptyCoroutineContext).launch {
+//        CoroutineScope(EmptyCoroutineContext + SupervisorJob()).launch {
+//            launch {
+//                delay(1000)
+//                println("ok") // <--Строка не отработает и будет выброшено исключение "something bad happened".
+//                // Поскольку обработка исключений отсутствует, исключение выходит наружу и прерывает выполнение
+//                // корутины, вызывая ошибку.
+//            }
+//            launch {
+//                delay(500)
+//                println("ok")
+//            }
+//            throw Exception("something bad happened")
+//        }
+//    }
+//    Thread.sleep(1000)
+//}
